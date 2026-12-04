@@ -19,3 +19,20 @@ SkyCast is a simple and responsive weather forecast web application developed us
 - Responsive user interface.
 
 **SkyCast – Your Weather, Your World.**
+
+
+## 🌤️ How to Use SkyCast
+
+1. Open the SkyCast Weather Application.
+2. Enter your city name in the search box.
+3. Click the Search button to get weather information.
+4. View the current temperature, humidity, and wind speed.
+5. Check the 5-day weather forecast to plan ahead.
+
+## 💡 Future Improvements
+
+- Add weather icons for different weather conditions.
+- Improve the user interface with smooth animations.
+- Add automatic location detection.
+- Display sunrise and sunset timings.
+- Improve error messages for invalid city names.
