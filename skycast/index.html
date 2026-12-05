@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyCast — Simple Weather Forecast</title>
+  <meta name="description" content="SkyCast is a quick, easy-to-understand weather forecast viewer built with a JavaScript weather data array, dynamic DOM updates, and CSS card layouts." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="partly-cloudy">
+  <!-- Soft Atmospheric Background -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-glow sky-glow-1"></div>
+    <div class="sky-glow sky-glow-2"></div>
+  </div>
+
+  <div class="page-wrap">
+    <!-- Top Bar: Brand + City Input + Unit Switch -->
+    <header class="top-bar glass-card">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="40" height="40">
+            <defs>
+              <linearGradient id="brandSun" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#f97316" />
+              </linearGradient>
+              <linearGradient id="brandCloud" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#dbeafe" />
+              </linearGradient>
+            </defs>
+            <circle cx="19" cy="18" r="9" fill="url(#brandSun)" />
+            <path d="M15 35h19a7 7 0 0 0 1.2-13.9A9.5 9.5 0 0 0 17 22.5 6.5 6.5 0 0 0 15 35z" fill="url(#brandCloud)" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">SkyCast</h1>
+          <p class="brand-sub">Quick &amp; Clear Weather Forecast</p>
+        </div>
+      </div>
+
+      <!-- City Name Input Form -->
+      <form class="search-form" id="searchForm" autocomplete="off" role="search">
+        <div class="search-field-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <input
+            type="text"
+            id="cityInput"
+            class="search-input"
+            placeholder="Type a city (e.g. Chennai, London, Tokyo)..."
+            aria-label="Enter city name"
+          />
+          <button type="button" id="clearBtn" class="clear-btn" aria-label="Clear search" hidden>&times;</button>
+          <ul class="suggestions-list" id="suggestionsList" role="listbox" hidden></ul>
+        </div>
+        <button type="submit" class="search-btn">Search</button>
+      </form>
+
+      <!-- °C / °F Unit Switch -->
+      <div class="unit-switch" role="group" aria-label="Temperature unit">
+        <button type="button" class="unit-btn active" id="btnCelsius" data-unit="C">&deg;C</button>
+        <button type="button" class="unit-btn" id="btnFahrenheit" data-unit="F">&deg;F</button>
+      </div>
+    </header>
+
+    <!-- One-Click City Quick Pills -->
+    <nav class="quick-bar" aria-label="Available cities">
+      <span class="quick-label">Quick Picks:</span>
+      <div class="quick-pills" id="quickPills"></div>
+    </nav>
+
+    <!-- Helpful Alert Banner (Shown when city is empty or not found) -->
+    <div id="alertBanner" class="alert-banner glass-card" role="status" hidden></div>
+
+    <!-- Main Weather Content -->
+    <main class="main-grid">
+      <!-- 1. Hero Weather Card: Instant Answer at a Glance -->
+      <section class="hero-card glass-card" aria-labelledby="heroCity">
+        <div class="hero-top">
+          <div class="hero-info">
+            <div class="hero-meta-row">
+              <span class="badge" id="heroDayTime">--</span>
+              <span class="badge badge-soft" id="heroCountry">--</span>
+            </div>
+            <h2 class="hero-city" id="heroCity">--</h2>
+            <p class="hero-condition-text" id="heroCondition">--</p>
+            <div class="tip-box" id="heroTipBox">
+              <span class="tip-icon" id="heroTipIcon" aria-hidden="true"></span>
+              <span class="tip-text" id="heroTipText">--</span>
+            </div>
+          </div>
+
+          <div class="hero-temp-box">
+            <div class="hero-icon" id="heroIcon" aria-hidden="true"></div>
+            <div class="hero-temp-numbers">
+              <div class="hero-temp" id="heroTemp">--&deg;</div>
+              <div class="hero-range" id="heroRange">High --&deg; &middot; Low --&deg;</div>
+              <div class="hero-feels" id="heroFeels">Feels like --&deg;</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Easy-to-Read Key Stat Cards -->
+        <div class="stats-row" id="heroStats"></div>
+      </section>
+
+      <!-- 2. Today at a Glance (Morning, Afternoon, Evening, Night) -->
+      <section class="section-block" aria-labelledby="todayPartsHeading">
+        <div class="section-head">
+          <h3 id="todayPartsHeading" class="section-title">Today at a Glance</h3>
+          <p class="section-sub">How the weather changes from morning to night</p>
+        </div>
+        <div class="dayparts-grid" id="daypartsGrid"></div>
+      </section>
+
+      <!-- 3. 5-Day Forecast CSS Cards -->
+      <section class="section-block" aria-labelledby="forecastHeading">
+        <div class="section-head">
+          <h3 id="forecastHeading" class="section-title">5-Day Forecast</h3>
+          <p class="section-sub">Upcoming temperatures and rain chances</p>
+        </div>
+        <div class="forecast-grid" id="forecastGrid"></div>
+      </section>
+
+      <!-- 4. All Cities Quick Overview (Easy to Scan & Click) -->
+      <section class="section-block" aria-labelledby="allCitiesHeading">
+        <div class="section-head">
+          <h3 id="allCitiesHeading" class="section-title">All Cities Overview</h3>
+          <p class="section-sub">Click any city card below to view its full forecast</p>
+        </div>
+        <div class="cities-grid" id="allCitiesGrid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>SkyCast &mdash; Weather Forecast Viewer &middot; Mock weather data stored in a JavaScript array &amp; rendered dynamically via DOM.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
